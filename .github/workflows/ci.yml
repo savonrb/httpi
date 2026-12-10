@@ -19,7 +19,7 @@ jobs:
         # curb (in the Gemfile) builds a native extension against libcurl, so
         # bundler-cache's bundle install needs the dev headers.
         run: sudo apt-get update && sudo apt-get install -y libcurl4-openssl-dev
-      - uses: ruby/setup-ruby@145243922b4465b78e04dd66294782c7de45901f # v1.345.0
+      - uses: ruby/setup-ruby@13841a643d859a0b8166ebb0211afbf488121be4 # v1.346.0
         with:
           ruby-version: "3.4"
           bundler-cache: true
@@ -59,7 +59,7 @@ jobs:
         # curb (in the Gemfile) builds a native extension against libcurl, so
         # bundler-cache's bundle install needs the dev headers.
         run: sudo apt-get update && sudo apt-get install -y libcurl4-openssl-dev
-      - uses: ruby/setup-ruby@145243922b4465b78e04dd66294782c7de45901f # v1.345.0
+      - uses: ruby/setup-ruby@13841a643d859a0b8166ebb0211afbf488121be4 # v1.346.0
         with:
           ruby-version: "3.4"
           bundler-cache: true
@@ -87,7 +87,7 @@ jobs:
         # curb's integration specs need the libcurl development headers.
         run: sudo apt-get update && sudo apt-get install -y libcurl4-openssl-dev
       - name: Set up Ruby
-        uses: ruby/setup-ruby@145243922b4465b78e04dd66294782c7de45901f # v1.345.0
+        uses: ruby/setup-ruby@13841a643d859a0b8166ebb0211afbf488121be4 # v1.346.0
         with:
           ruby-version: ${{ matrix.ruby }}
           bundler-cache: true # bundle installs and caches dependencies
