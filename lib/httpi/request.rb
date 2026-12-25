@@ -23,7 +23,7 @@ module HTTPI
     # Sets the +url+ to access. Raises an +ArgumentError+ unless the +url+ is valid.
     def url=(url)
       @url = normalize_url! url
-      auth.basic @url.user, @url.password || "" if @url.user
+      auth.basic unescape(@url.user), unescape(@url.password || "") if @url.user
     end
 
     # Returns the +url+ to access.
@@ -146,6 +146,11 @@ module HTTPI
     def normalize_url!(url)
       raise ArgumentError, "Invalid URL: #{url}" unless /^http|socks/.match?(url.to_s)
       url.is_a?(URI) ? url : URI(url)
+    end
+
+    # Decodes percent-encoded characters in the credentials of a URL.
+    def unescape(credential)
+      ::Rack::Utils.unescape_path(credential)
     end
 
     # Returns a +query+ string given a +Hash+

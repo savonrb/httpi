@@ -42,6 +42,11 @@ describe HTTPI::Request do
       request.url = "http://username@example.com"
       expect(request.auth.basic).to eq(["username", ""])
     end
+
+    it "decodes percent-encoded credentials in the URL" do
+      request.url = "http://user%40example.com:p%3Ass+w%C3%B6rd@example.com"
+      expect(request.auth.basic).to eq(["user@example.com", "p:ss+wörd"])
+    end
   end
 
   describe "#query" do
