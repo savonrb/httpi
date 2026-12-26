@@ -1,6 +1,6 @@
 ### Unreleased
 
-* Add your changelog entry here
+* Fix: decode percent-encoded characters in the user name and password of a URL, such as `http://user%40example.com:p%3Ass@example.com`.
 
 ### 4.1.0 (2026-11-23)
 
