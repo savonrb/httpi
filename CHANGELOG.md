@@ -1,6 +1,7 @@
 ### Unreleased
 
 * Fix: decode percent-encoded characters in the user name and password of a URL, such as `http://user%40example.com:p%3Ass@example.com`.
+* Fix: the `:curb` adapter returns only the headers of the last response. With digest or NTLM authentication, the headers of the 401 responses were mixed in, so `Content-Type` was an array of both values.
 
 ### 4.1.0 (2026-11-23)
 

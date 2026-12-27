@@ -44,6 +44,23 @@ unless RUBY_PLATFORM.match?(/java/)
       end
     end
 
+    describe "#request(:get) with several responses" do
+      it "returns the headers of the last response" do
+        curb.stubs(:http_get)
+        curb.stubs(:response_code).returns(200)
+        curb.stubs(:body_str).returns(Fixture.xml)
+
+        ["HTTP/1.1 401 Unauthorized", "HTTP/1.1 401", "HTTP/2 401 "].each do |status_line|
+          curb.stubs(:header_str).returns(
+            "#{status_line}\r\nWWW-Authenticate: Digest\r\nContent-Type: text/html\r\n\r\n" \
+            "HTTP/1.1 200 OK\r\nContent-Type: text/xml\r\n\r\n"
+          )
+
+          expect(adapter.request(:get).headers).to eq("Content-Type" => "text/xml")
+        end
+      end
+    end
+
     describe "#request(:post)" do
       before do
         curb.expects(:http_post)

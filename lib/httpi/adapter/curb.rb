@@ -144,8 +144,9 @@ module HTTPI
         return [status, headers] unless header_string
 
         header_string.split("\r\n").each do |header|
-          if header =~ %r{^HTTP/1.[01] \d\d\d (.*)}
+          if header =~ %r{^HTTP/\S+ \d\d\d ?(.*)}
             status = $1
+            headers = {}
           else
             parts = header.split(":", 2)
             unless parts.empty?
