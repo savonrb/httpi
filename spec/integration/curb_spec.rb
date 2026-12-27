@@ -87,6 +87,7 @@ describe HTTPI::Adapter::Curb do
 
         response = HTTPI.get(request, adapter)
         expect(response.body).to eq("digest-auth")
+        expect(response.headers["Content-Type"]).to eq("text/plain")
       end
 
       it "supports chunked response" do
