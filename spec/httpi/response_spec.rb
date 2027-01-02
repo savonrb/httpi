@@ -110,6 +110,68 @@ describe HTTPI::Response do
     end
   end
 
+  context "deflated" do
+    let(:response) { HTTPI::Response.new 200, {"Content-Encoding" => "deflate"}, deflated }
+    let(:deflated) { Zlib::Deflate.deflate(Fixture.xml) }
+
+    describe "#body" do
+      it "returns the (inflated) HTTP response body" do
+        expect(response.body).to eq(Fixture.xml)
+      end
+
+      it "has the same encoding as a gzip decoded body" do
+        gzipped = HTTPI::Response.new 200, {"Content-Encoding" => "gzip"}, Fixture.gzip
+        expect(response.body.encoding).to eq(gzipped.body.encoding)
+      end
+
+      it "ignores bytes after the deflated data" do
+        response = HTTPI::Response.new 200, {"Content-Encoding" => "deflate"}, deflated + "\r\n"
+        expect(response.body).to eq(Fixture.xml)
+      end
+
+      it "bubbles Zlib errors" do
+        response = HTTPI::Response.new 200, {"Content-Encoding" => "deflate"}, deflated[0..-10]
+        expect { response.body }.to raise_error(Zlib::Error)
+      end
+    end
+
+    describe "#raw_body" do
+      it "returns the raw HTML response body" do
+        expect(response.raw_body).to eq(deflated)
+      end
+    end
+
+    context "without the zlib header" do
+      let(:deflated) { raw_deflate(Fixture.xml) }
+
+      it "returns the (inflated) HTTP response body" do
+        expect(response.body).to eq(Fixture.xml)
+      end
+
+      it "returns the end of a body that Zlib::Inflate#inflate holds back" do
+        response = HTTPI::Response.new 200, {"Content-Encoding" => "deflate"}, raw_deflate("a" * 3080)
+        expect(response.body).to eq("a" * 3080)
+      end
+
+      it "ignores bytes after the deflated data" do
+        response = HTTPI::Response.new 200, {"Content-Encoding" => "deflate"}, deflated + "\r\n"
+        expect(response.body).to eq(Fixture.xml)
+      end
+
+      it "bubbles Zlib errors" do
+        response = HTTPI::Response.new 200, {"Content-Encoding" => "deflate"}, deflated[0..-10]
+        expect { response.body }.to raise_error(Zlib::Error)
+      end
+
+      def raw_deflate(string)
+        deflater = Zlib::Deflate.new(Zlib::DEFAULT_COMPRESSION, -Zlib::MAX_WBITS)
+        deflater.deflate(string, Zlib::FINISH)
+      ensure
+        deflater&.close
+      end
+    end
+  end
+
   context "DIME" do
     let(:response) { HTTPI::Response.new 200, {"Content-Type" => "application/dime"}, Fixture.dime }
 

@@ -55,6 +55,14 @@ describe HTTPI::Adapter::NetHTTP do
       end.to raise_exception(Net::ReadTimeout)
     end
 
+    it "decodes deflate responses" do
+      request = HTTPI::Request.new(@server.url + "deflate")
+      request.gzip
+
+      response = HTTPI.get(request, adapter)
+      expect(response.body).to eq("compressed")
+    end
+
     it "executes GET requests" do
       response = HTTPI.get(@server.url, adapter)
       expect(response.body).to eq("get")

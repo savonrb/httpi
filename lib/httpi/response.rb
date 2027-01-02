@@ -61,13 +61,24 @@ module HTTPI
     def decode_body
       return @body = "" if !raw_body || raw_body.empty?
 
-      body = gzipped_response? ? decoded_gzip_body : raw_body
+      body = if gzipped_response?
+        decoded_gzip_body
+      elsif deflated_response?
+        decoded_deflate_body
+      else
+        raw_body
+      end
       @body = dime_response? ? decoded_dime_body(body) : body
     end
 
     # Returns whether the response is gzipped.
     def gzipped_response?
       headers["Content-Encoding"] == "gzip"
+    end
+
+    # Returns whether the response is deflated.
+    def deflated_response?
+      headers["Content-Encoding"] == "deflate"
     end
 
     # Returns whether this is a DIME response.
@@ -83,6 +94,29 @@ module HTTPI
       gzip.read
     ensure
       gzip&.close
+    end
+
+    # Returns the inflated response body. Some servers send raw deflate data
+    # without the zlib header that RFC 9110 requires, so this accepts both.
+    def decoded_deflate_body
+      body = begin
+        Zlib::Inflate.inflate(raw_body)
+      rescue Zlib::DataError
+        inflate_raw_data
+      end
+      # Zlib::GzipReader returns the same encoding.
+      body.force_encoding(Encoding.default_external)
+    end
+
+    def inflate_raw_data
+      inflater = Zlib::Inflate.new(-Zlib::MAX_WBITS)
+      # JRuby may need an extra byte to see the end of raw data.
+      body = inflater.inflate((RUBY_ENGINE == "jruby") ? raw_body + "\0" : raw_body)
+      # Returns the rest of the body, or raises if the data is incomplete.
+      body << inflater.finish unless inflater.finished?
+      body
+    ensure
+      inflater&.close
     end
 
     # Returns the DIME decoded response body.

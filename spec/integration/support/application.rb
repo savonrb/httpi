@@ -1,3 +1,4 @@
+require "zlib"
 require "rack"
 require "rack/builder"
 require "integration/support/digest_auth"
@@ -24,6 +25,20 @@ class IntegrationServer
     map "/x-header" do
       run lambda { |env|
         IntegrationServer.respond_with env["HTTP_X_HEADER"]
+      }
+    end
+
+    map "/gzip" do
+      run lambda { |env|
+        status, headers, body = IntegrationServer.respond_with(Zlib.gzip("compressed"))
+        [status, headers.merge("Content-Encoding" => "gzip"), body]
+      }
+    end
+
+    map "/deflate" do
+      run lambda { |env|
+        status, headers, body = IntegrationServer.respond_with(Zlib::Deflate.deflate("compressed"))
+        [status, headers.merge("Content-Encoding" => "deflate"), body]
       }
     end
 

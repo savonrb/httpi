@@ -134,7 +134,8 @@ module HTTPI
         {
           query: @request.url.query,
           head: @request.headers.to_hash,
-          body: @request.body
+          body: @request.body,
+          decoding: false # HTTPI::Response decodes the body
         }
       end
 

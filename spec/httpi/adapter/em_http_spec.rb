@@ -20,7 +20,7 @@ if EM_HTTP_AVAILABLE
     describe "#request(:get)" do
       it "returns a valid HTTPI::Response" do
         em_http.expects(:get)
-          .with(query: nil, head: {}, body: nil)
+          .with(query: nil, head: {}, body: nil, decoding: false)
           .returns(http_message)
 
         expect(adapter.request(:get)).to match_response(body: Fixture.xml)
@@ -30,7 +30,7 @@ if EM_HTTP_AVAILABLE
     describe "#request(:post)" do
       it "returns a valid HTTPI::Response" do
         em_http.expects(:post)
-          .with(query: nil, head: {}, body: Fixture.xml)
+          .with(query: nil, head: {}, body: Fixture.xml, decoding: false)
           .returns(http_message)
 
         request.body = Fixture.xml
@@ -41,7 +41,7 @@ if EM_HTTP_AVAILABLE
     describe "#request(:head)" do
       it "returns a valid HTTPI::Response" do
         em_http.expects(:head)
-          .with(query: nil, head: {}, body: nil)
+          .with(query: nil, head: {}, body: nil, decoding: false)
           .returns(http_message)
 
         expect(adapter.request(:head)).to match_response(body: Fixture.xml)
@@ -51,7 +51,7 @@ if EM_HTTP_AVAILABLE
     describe "#request(:put)" do
       it "returns a valid HTTPI::Response" do
         em_http.expects(:put)
-          .with(query: nil, head: {}, body: Fixture.xml)
+          .with(query: nil, head: {}, body: Fixture.xml, decoding: false)
           .returns(http_message)
 
         request.body = Fixture.xml
@@ -62,7 +62,7 @@ if EM_HTTP_AVAILABLE
     describe "#request(:delete)" do
       it "returns a valid HTTPI::Response" do
         em_http.expects(:delete)
-          .with(query: nil, head: {}, body: nil)
+          .with(query: nil, head: {}, body: nil, decoding: false)
           .returns(http_message(""))
 
         expect(adapter.request(:delete)).to match_response(body: "")
@@ -72,7 +72,7 @@ if EM_HTTP_AVAILABLE
     describe "#request(:custom)" do
       it "returns a valid HTTPI::Response" do
         em_http.expects(:custom)
-          .with(query: nil, head: {}, body: nil)
+          .with(query: nil, head: {}, body: nil, decoding: false)
           .returns(http_message(""))
 
         expect(adapter.request(:custom)).to match_response(body: "")
