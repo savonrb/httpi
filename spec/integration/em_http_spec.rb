@@ -55,6 +55,16 @@ describe HTTPI::Adapter::EmHttpRequest do
         end
       end
 
+      %w[gzip deflate].each do |encoding|
+        it "decodes #{encoding} responses" do
+          request = HTTPI::Request.new(@server.url + encoding)
+          request.gzip
+
+          response = HTTPI.get(request, adapter)
+          expect(response.body).to eq("compressed")
+        end
+      end
+
       it "executes GET requests" do
         response = HTTPI.get(@server.url, adapter)
         expect(response.body).to eq("get")

@@ -1,6 +1,7 @@
 ### Unreleased
 
 * Fix: decode percent-encoded characters in the user name and password of a URL, such as `http://user%40example.com:p%3Ass@example.com`.
+* Fix: decode `deflate` responses. `Request#gzip` asks for `gzip,deflate`, but `Response#body` returned deflated bodies still compressed. This also fixes `gzip` responses with the `:em_http` adapter, which raised `Zlib::GzipFile::Error`.
 
 ### 4.1.0 (2026-11-23)
 
